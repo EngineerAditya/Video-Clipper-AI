@@ -1,0 +1,506 @@
+/* Theme variables live in themes.css (selected via [data-theme] on <html>). */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--font);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.app {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 24px 64px;
+}
+
+.topbar {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 22px 0;
+}
+.topbar h1 {
+  margin: 0;
+  font-size: 22px;
+  letter-spacing: 0.3px;
+}
+.logo {
+  color: var(--accent);
+}
+.tagline {
+  color: var(--muted);
+  font-size: 14px;
+}
+.topbar-spacer {
+  flex: 1;
+}
+
+/* Theme switcher */
+.theme-switcher {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 5px 10px;
+  cursor: pointer;
+}
+.theme-switcher:hover {
+  border-color: var(--accent);
+}
+.theme-swatch {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+  box-shadow: 0 0 0 2px var(--panel-2);
+}
+.theme-switcher select {
+  background: transparent;
+  border: none;
+  color: var(--text);
+  font-family: var(--font);
+  font-size: 13px;
+  cursor: pointer;
+  outline: none;
+}
+.theme-switcher select option {
+  background: var(--panel);
+  color: var(--text);
+}
+
+.center {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 60vh;
+}
+.muted {
+  color: var(--muted);
+}
+
+/* Dropzone */
+.dropzone {
+  width: 100%;
+  max-width: 560px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 56px 32px;
+  text-align: center;
+  cursor: pointer;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  transition: border-color 0.15s, background 0.15s, transform 0.1s;
+}
+.dropzone:hover,
+.dropzone.drag {
+  border-color: var(--accent);
+  background: var(--panel-2);
+}
+.drop-icon {
+  font-size: 40px;
+  color: var(--accent);
+}
+.drop-title {
+  font-size: 18px;
+  margin: 14px 0 4px;
+}
+.drop-sub {
+  color: var(--muted);
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Progress */
+.progress-panel {
+  width: 100%;
+  max-width: 640px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  box-shadow: var(--shadow);
+}
+.stagebar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 22px;
+}
+.stage {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.stage .dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--border);
+}
+.stage-active {
+  color: var(--text);
+}
+.stage-active .dot {
+  background: var(--accent);
+  box-shadow: 0 0 0 4px rgba(124, 92, 255, 0.18);
+}
+.stage-done {
+  color: var(--accent-2);
+}
+.stage-done .dot {
+  background: var(--accent-2);
+}
+
+.bar {
+  height: 10px;
+  background: var(--panel-2);
+  border-radius: 6px;
+  overflow: hidden;
+}
+.bar-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent), var(--accent-2));
+  transition: width 0.3s ease;
+}
+.progress-msg {
+  margin: 14px 0 0;
+  color: var(--muted);
+}
+.pct {
+  color: var(--text);
+  float: right;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Results */
+.results-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 8px 0 20px;
+}
+.results-head h2 {
+  margin: 0;
+}
+.ghost-btn {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text);
+  border-radius: 9px;
+  padding: 8px 14px;
+  cursor: pointer;
+}
+.ghost-btn:hover {
+  border-color: var(--accent);
+}
+
+.clip-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 20px;
+}
+.clipcard {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow);
+}
+.clip-video-wrap {
+  position: relative;
+  background: #000;
+  aspect-ratio: 9 / 16;
+}
+.clip-video {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.score-badge {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  padding: 4px 9px;
+  border-radius: 8px;
+  color: #08110d;
+}
+.score-high {
+  background: var(--score-high);
+}
+.score-mid {
+  background: var(--score-mid);
+}
+.score-low {
+  background: var(--score-low);
+}
+.clip-body {
+  padding: 12px 14px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.clip-title {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.3;
+}
+.clip-meta {
+  display: flex;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 12.5px;
+}
+.clip-reason {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: #c2c7d2;
+}
+.clip-transcript {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+  max-height: 54px;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+}
+.download-btn {
+  margin-top: 8px;
+  text-align: center;
+  text-decoration: none;
+  background: var(--accent);
+  color: var(--on-accent);
+  padding: 9px;
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.download-btn:hover {
+  filter: brightness(1.1);
+}
+
+.error {
+  color: #ff6b6b;
+  margin-top: 16px;
+}
+
+/* First-run setup */
+.setup-panel {
+  width: 100%;
+  max-width: 560px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.setup-title {
+  margin: 0 0 8px;
+  font-size: 22px;
+}
+.setup-sub {
+  color: var(--muted);
+  margin: 0 0 16px;
+  line-height: 1.5;
+}
+.setup-device {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+.setup-device strong {
+  color: var(--text);
+  font-weight: 600;
+}
+.model-checklist {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  text-align: left;
+  display: grid;
+  gap: 8px;
+}
+.model-checklist li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+}
+.model-checklist li .tick {
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--panel-2);
+  font-size: 12px;
+}
+.model-checklist li.done {
+  color: var(--text);
+}
+.model-checklist li.done .tick {
+  background: var(--accent-2);
+  color: var(--on-accent);
+}
+.model-checklist li.active {
+  color: var(--text);
+}
+.model-checklist li.active .tick {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+.setup-progress {
+  margin: 4px 0 18px;
+}
+.small {
+  font-size: 12px;
+}
+.primary-btn {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: none;
+  border-radius: 10px;
+  padding: 12px 22px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+}
+.primary-btn:hover:not(:disabled) {
+  filter: brightness(1.1);
+}
+.primary-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+/* Theme-adaptive text: inside themed .panel / #dropzone the active theme sets
+   the text color, so let these muted/secondary texts INHERIT it (with opacity)
+   instead of forcing a fixed light grey — keeps light themes readable. These
+   come last so they win over the fixed-colour rules above for the default theme
+   too (inherit = the default --text). */
+.muted,
+.tagline {
+  color: inherit;
+  opacity: 0.72;
+}
+.clip-meta {
+  color: inherit;
+  opacity: 0.7;
+}
+.clip-reason {
+  color: inherit;
+  opacity: 0.88;
+}
+.clip-transcript {
+  color: inherit;
+  opacity: 0.62;
+}
+.drop-sub {
+  color: inherit;
+  opacity: 0.75;
+}
+.setup-sub {
+  color: inherit;
+  opacity: 0.78;
+}
+.setup-device {
+  color: inherit;
+  opacity: 0.75;
+}
+.setup-device strong {
+  color: inherit;
+  opacity: 1;
+}
+.model-checklist li {
+  color: inherit;
+  opacity: 0.6;
+}
+.model-checklist li.done,
+.model-checklist li.active {
+  opacity: 1;
+}
+.progress-msg {
+  color: inherit;
+  opacity: 0.82;
+}
+.pct {
+  color: inherit;
+  opacity: 1;
+}
+
+/* Upload-screen video link input */
+.or-divider {
+  width: 100%;
+  max-width: 560px;
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  margin: 18px 0 12px;
+}
+.url-row {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  gap: 10px;
+}
+.url-input {
+  flex: 1;
+  min-width: 0;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px 14px;
+  color: var(--text);
+  font-size: 14px;
+  font-family: var(--font);
+  outline: none;
+}
+.url-input:focus {
+  border-color: var(--accent);
+}
+.url-input::placeholder {
+  color: var(--muted);
+}
+.url-btn {
+  width: auto;
+  flex-shrink: 0;
+  padding: 12px 20px;
+}
+.fast-toggle {
+  width: 100%;
+  max-width: 560px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 16px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+}
+.fast-toggle input {
+  margin-top: 3px;
+  width: 16px;
+  height: 16px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}

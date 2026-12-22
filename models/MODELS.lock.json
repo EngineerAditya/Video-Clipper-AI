@@ -1,0 +1,81 @@
+{
+  "_comment": "Ungated model manifest. scripts/bootstrap.py is the ONLY networked step; it places these under ./models, after which runtime is fully offline. URLs point to non-gated sources (HF public repos / sherpa-onnx GitHub release assets). Override sizes/repos via env if desired.",
+  "models": [
+    {
+      "name": "whisper-faster",
+      "feature": "transcribe",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "hf_snapshot",
+      "repo": "Systran/faster-whisper-large-v3",
+      "dest": "whisper/faster-whisper",
+      "license": "MIT",
+      "gated": false
+    },
+    {
+      "name": "whisper-mlx",
+      "feature": "transcribe",
+      "platforms": ["darwin"],
+      "type": "hf_snapshot",
+      "repo": "mlx-community/whisper-large-v3-mlx",
+      "dest": "whisper/mlx",
+      "license": "MIT",
+      "gated": false
+    },
+    {
+      "name": "silero-vad",
+      "feature": "diarize",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "url",
+      "url": "https://github.com/snakers4/silero-vad/raw/master/src/silero_vad/data/silero_vad.onnx",
+      "dest": "vad/silero_vad.onnx",
+      "license": "MIT",
+      "gated": false
+    },
+    {
+      "name": "diarization-segmentation",
+      "feature": "diarize",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "url_tar",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-segmentation-models/sherpa-onnx-pyannote-segmentation-3-0.tar.bz2",
+      "member": "sherpa-onnx-pyannote-segmentation-3-0/model.onnx",
+      "dest": "diarization/segmentation.onnx",
+      "license": "MIT",
+      "gated": false
+    },
+    {
+      "name": "diarization-embedding",
+      "feature": "diarize",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "url",
+      "url": "https://github.com/k2-fsa/sherpa-onnx/releases/download/speaker-recongition-models/3dspeaker_speech_eres2net_base_sv_zh-cn_3dspeaker_16k.onnx",
+      "dest": "diarization/embedding.onnx",
+      "license": "Apache-2.0",
+      "gated": false
+    },
+    {
+      "name": "face-yunet",
+      "feature": "faces",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "url",
+      "url": "https://github.com/opencv/opencv_zoo/raw/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx",
+      "dest": "face/yunet.onnx",
+      "license": "MIT",
+      "gated": false
+    },
+    {
+      "name": "llm",
+      "feature": "llm",
+      "platforms": ["windows", "linux", "darwin"],
+      "type": "hf_file",
+      "repo": "bartowski/Qwen2.5-7B-Instruct-GGUF",
+      "filename": "Qwen2.5-7B-Instruct-Q4_K_M.gguf",
+      "dest": "llm/model.gguf",
+      "license": "Apache-2.0",
+      "gated": false,
+      "alt_cpu": {
+        "repo": "bartowski/Llama-3.2-3B-Instruct-GGUF",
+        "filename": "Llama-3.2-3B-Instruct-Q4_K_M.gguf"
+      }
+    }
+  ]
+}

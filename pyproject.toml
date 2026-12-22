@@ -1,0 +1,47 @@
+[project]
+name = "clipper"
+version = "0.2.0"
+description = "Fully-local OpusClip-style podcast clipper: long video podcasts -> ranked 9:16 vertical clips with active-speaker reframing and burned-in captions."
+requires-python = ">=3.11,<3.13"
+
+# Core deps that are safe to install everywhere. Heavy / platform-specific
+# backends (faster-whisper, mlx-whisper, sherpa-onnx, llama-cpp-python) are
+# documented in README's install matrix and installed per-platform, so a fresh
+# clone can boot the web app + stub pipeline before pulling the big wheels.
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "pydantic>=2.7",
+    "python-multipart>=0.0.9",
+    "numpy>=1.26",
+    "requests>=2.32",
+    "tqdm>=4.66",
+    "yt-dlp>=2024.0",
+    # Native desktop window (no browser). Platform backends:
+    "pywebview>=5.0",
+    "pythonnet>=3.0; sys_platform == 'win32'",
+    "pyobjc-framework-Cocoa>=10.0; sys_platform == 'darwin'",
+    "pyobjc-framework-WebKit>=10.0; sys_platform == 'darwin'",
+]
+
+[project.optional-dependencies]
+# Real pipeline backends. Install the group matching your hardware.
+transcribe = ["faster-whisper>=1.0.3"]
+transcribe-mac = ["mlx-whisper>=0.4.0"]
+diarize = ["sherpa-onnx>=1.10.0"]
+faces = ["opencv-python>=4.10"]
+llm = ["llama-cpp-python>=0.3.2"]
+# Convenience: everything that works on a CUDA/CPU Windows/Linux box.
+full = [
+    "faster-whisper>=1.0.3",
+    "sherpa-onnx>=1.10.0",
+    "opencv-python>=4.10",
+    "llama-cpp-python>=0.3.2",
+]
+
+[tool.setuptools.packages.find]
+where = ["backend"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"

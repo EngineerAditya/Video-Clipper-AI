@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# PyInstaller build output (the EXE is huge; ship it via GitHub Releases)
+build/
+dist/
+*.log
+
+# Runtime data & vendored model weights (fetched by scripts/bootstrap.py)
+data/
+models/**
+!models/MODELS.lock.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
