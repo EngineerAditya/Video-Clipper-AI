@@ -1,103 +1,120 @@
-# Clipper — fully-local podcast → vertical clips
+# Video Clipper AI
 
-Turn long **video podcasts** into short **9:16 vertical clips** with
-active-speaker reframing and burned-in word captions — running **100% locally**
-(no cloud, no API keys). A local web app picks the most clip-worthy moments,
-scores them, and lets you preview and download the best ones.
+Clipper turns long podcast videos into ranked, captioned vertical clips. It combines local speech transcription, clip selection and video processing in a desktop or browser interface, helping creators find reusable moments without manually reviewing an entire recording.
 
-- **Transcription:** faster-whisper (CUDA/CPU) · mlx-whisper (Apple Silicon)
-- **Speech / speakers:** silero-vad + sherpa-onnx diarization (ungated)
-- **Faces:** OpenCV YuNet + IoU tracking
-- **Clip brain:** heuristic shortlist → local LLM scoring (llama-cpp + GGUF)
-- **Render:** ffmpeg crop→9:16 + ASS captions
-- **App:** FastAPI backend (SSE progress) + React/Vite frontend
+Provide a video file or a supported video URL, follow the processing progress, then preview and download the resulting clips. AI processing runs locally; downloading model weights and fetching a video from a URL require an internet connection.
 
-It runs without any models too — the pipeline falls back to a center-crop +
-heuristic ranking so you can try the whole flow before downloading weights.
+## Features
 
-## Download & run (packaged app — no Python needed)
+- Accepts local MP4, MOV, MKV, WebM, M4V and AVI files, or video links supported by yt-dlp.
+- Transcribes speech and identifies candidate moments, then ranks clips with a local language model or heuristic fallback.
+- Renders vertical videos with burned-in captions using FFmpeg.
+- Offers fast mode (on by default), which uses a center crop, or speaker-aware reframing using diarization and face tracking.
+- Shows progress, previews and downloadable results in a React interface.
+- Runs on CPU or supported NVIDIA/Apple Silicon hardware, depending on the installed backends.
 
-Grab the build for your OS from the [GitHub Releases](../../releases) page.
-The app runs in **its own desktop window** — no command prompt, no web browser.
+Clip scores are estimates to help prioritize review, not guarantees of engagement. Results depend on the source media, models, and available hardware.
 
-- **Windows:** double-click `clipper-windows-x64.exe`. (Needs the Microsoft
-  **Edge WebView2 Runtime** — preinstalled on Windows 11; Windows 10 may need the
-  free Evergreen runtime.)
-- **macOS (Apple Silicon):** unzip `clipper-macos-arm64.zip` → `Clipper.app`;
-  first launch **right-click → Open** (or `xattr -dr com.apple.quarantine Clipper.app`).
+## Getting started
 
-On **first launch** the window shows a one-time **Start setup** screen that
-downloads the AI models (~10 GB) with a progress bar. After that the app runs
-**fully offline**. It uses your **GPU automatically** (NVIDIA on Windows, Apple
-Silicon on macOS), falling back to **CPU** (where it auto-selects a lighter LLM).
-**Close the window to quit.**
+### Packaged application
 
-- Models live in a `models/` folder beside the app (on macOS: `~/Library/Application Support/Clipper`); logs in `data/clipper.log`.
-- Building yourself: `pyinstaller clipper.spec` (see [clipper.spec](clipper.spec)); CI builds both OSes via [.github/workflows/release.yml](.github/workflows/release.yml) on a `v*` tag.
+If a build is available, download it from [Releases](../../releases). The Windows build requires the Edge WebView2 runtime; on Apple Silicon, unzip the macOS build and open `Clipper.app` (on first launch, you may need to right-click and choose **Open**).
 
-## Quick start (from source)
+The initial setup downloads model weights, which can require roughly 10 GB. Once installed, processing a local file does not require a cloud service or API key. A link submission still needs network access to fetch the video. Processing on CPU can be considerably slower.
 
-### 1. Backend
+### Run from source
+
+Requirements: Python 3.11 or 3.12, Node.js and npm, and FFmpeg/ffprobe on your PATH. Install the platform-specific AI dependencies and models below for full functionality.
+
 ```bash
 python -m venv .venv
-# Windows:  .venv\Scripts\activate     macOS/Linux: source .venv/bin/activate
+# macOS/Linux: source .venv/bin/activate
+# Windows: .venv\Scripts\activate
 pip install -e .
+
+cd frontend
+npm ci
+cd ..
 ```
 
-### 2. Frontend
+Start the backend and frontend in separate terminals:
+
+```bash
+uvicorn backend.app.main:app --reload --port 8000
+```
+
 ```bash
 cd frontend
-npm install
+npm run dev
 ```
 
-### 3. Run (two terminals)
-```bash
-# terminal 1 — backend
-uvicorn backend.app.main:app --reload --port 8000
+Open `http://localhost:5173`. The development server proxies `/api` to the backend. To serve a production frontend from FastAPI, run `npm run build` in `frontend`, then start Uvicorn without the Vite server.
 
-# terminal 2 — frontend (dev, proxies /api to :8000)
-cd frontend && npm run dev
-```
-Open http://localhost:5173 and drop in a podcast video.
-
-For a single-process production run: `cd frontend && npm run build`, then just
-`uvicorn backend.app.main:app --port 8000` (it serves the built UI at `/`).
-
-## Enabling the real models (offline after one fetch)
-
-`scripts/bootstrap.py` is the **only** networked step. It downloads ungated
-weights into `./models`; afterwards the app runs fully offline.
+### Install models and optional backends
 
 ```bash
-# install the backend extras for your hardware:
-pip install -e ".[full]"          # CUDA/CPU (Windows/Linux)
-# pip install -e ".[transcribe-mac,diarize,faces,llm]"   # macOS
+# Windows/Linux with CUDA or CPU backends
+pip install -e ".[full]"
 
-# fetch models (use --cpu-llm on low-VRAM / CPU machines):
-python scripts/bootstrap.py             # everything for this platform
-python scripts/bootstrap.py --cpu-llm   # smaller Llama-3.2-3B LLM
-python scripts/bootstrap.py --only llm  # just one group
+# Apple Silicon alternative
+# pip install -e ".[transcribe-mac,diarize,faces,llm]"
 
-python scripts/doctor.py                # verify device + backends + model files
+python scripts/bootstrap.py            # download models for this platform
+python scripts/bootstrap.py --cpu-llm  # use the smaller CPU-friendly LLM
+python scripts/doctor.py               # check backends, device and model files
 ```
 
-### Install matrix (llama-cpp-python / faster-whisper)
-| Platform | Notes |
-|---|---|
-| **Windows + NVIDIA** | `pip install -e ".[full]"`. If the CUDA llama-cpp wheel fails, install a prebuilt CUDA wheel matching your toolkit, or fall back to the CPU wheel + `--cpu-llm`. |
-| **Linux + NVIDIA** | Same as Windows; ensure CUDA toolkit matches the wheel. |
-| **macOS (Apple Silicon)** | `pip install -e ".[transcribe-mac,diarize,faces,llm]"`; llama-cpp ships Metal, whisper uses mlx. |
-| **CPU only** | `pip install -e ".[full]"` then `--cpu-llm`; expect slower transcription (use a smaller Whisper). |
+GPU-specific wheels and drivers may require additional platform setup. The pipeline includes fallback behavior when optional models are unavailable, including heuristic scoring and centered crops; results will differ from a fully configured installation. The interface may prompt for model setup before accepting a job.
 
-## How it works
-The pipeline writes one JSON artifact per stage into `data/jobs/<id>/`
-(`meta`, `transcript`, `vad`, `diarization`, `faces`, `spk2face`, `candidates`,
-`scored`, `crop_*`, `clips/index`), so any stage is debuggable/re-runnable in
-isolation. See `backend/app/pipeline/` and the plan in
-`.claude/plans/` for the full design.
+## Using the app
 
-## Config (env vars)
-- `CLIPPER_DEVICE` = `cuda|metal|cpu` — force a device.
-- `CLIPPER_LOW_VRAM=1` — load/unload models per stage on tight GPUs.
-- `CLIPPER_LLM_GGUF=/path/to/model.gguf` — use a specific LLM.
-- `CLIPPER_MODELS_DIR`, `CLIPPER_DATA_DIR` — relocate weights / job data.
+1. Complete model setup if prompted.
+2. Drop in a video or paste a supported URL.
+3. Leave **Fast mode** enabled for a centered crop, or disable it to enable speaker and face analysis.
+4. Wait for processing to finish, then preview the ranked clips and download the ones you want.
+
+Only download or process media you have the right to use.
+
+## Architecture
+
+```text
+Video file / URL → ingest → transcription → speech detection
+                 → speaker + face analysis (optional in fast mode)
+                 → candidate selection → local scoring → crop planning
+                 → FFmpeg rendering → ranked clips
+```
+
+The FastAPI backend accepts uploads and URL jobs, runs a background worker, and exposes status through polling and server-sent events. The React/Vite frontend submits jobs and displays progress and results. The desktop launcher wraps the interface in a native webview. Pipeline stages write JSON artifacts under `data/jobs/<job_id>/`, which makes intermediate outputs available for inspection.
+
+| Component | Implementation |
+| --- | --- |
+| API and jobs | FastAPI, Pydantic, background worker |
+| Interface | React, TypeScript, Vite, pywebview |
+| Speech | faster-whisper or mlx-whisper; VAD and sherpa-onnx diarization |
+| Faces and framing | OpenCV YuNet detection and tracking; crop planning |
+| Clip ranking | Heuristics and llama-cpp with a local GGUF model |
+| Rendering | FFmpeg and ASS captions |
+
+Key directories: `backend/app/pipeline/` contains processing stages; `backend/app/routes/` exposes the API; `frontend/src/` contains the UI; `scripts/` contains setup and diagnostics; `models/MODELS.lock.json` describes model downloads.
+
+## Configuration and storage
+
+| Variable | Purpose |
+| --- | --- |
+| `CLIPPER_DEVICE` | Force `cuda`, `metal` or `cpu`. |
+| `CLIPPER_LOW_VRAM` | Set to `1` to load and unload models per stage. |
+| `CLIPPER_LLM_GGUF` | Override the local GGUF model path. |
+| `CLIPPER_MODELS_DIR` | Override the model directory. |
+| `CLIPPER_DATA_DIR` | Override the job data directory. |
+
+Source runs store models in `models/` and job data in `data/` by default. Packaged Windows builds store these beside the executable; packaged macOS builds use `~/Library/Application Support/Clipper`.
+
+## Build and troubleshooting
+
+The release workflow builds the frontend and packages the desktop app with `pyinstaller --noconfirm --clean clipper.spec` for Windows and Apple Silicon macOS. See [the workflow](.github/workflows/release.yml) for platform-specific dependencies and packaging steps.
+
+- Run `python scripts/doctor.py` if models or hardware backends are missing.
+- Check that `ffmpeg` and `ffprobe` are available on PATH for source runs.
+- Confirm the backend is running on port 8000 if the development UI cannot connect.
+- Inspect the job artifacts under `data/jobs/` and the application logs when a job fails.
